@@ -1,0 +1,6 @@
+- Vite + vanilla TypeScript + Canvas 2D. No frameworks.
+- MediaPipe Pose Landmarker (lite) runs on-device. No backend.
+- Only dev dependencies: vitest and fast-check.
+- Scoring logic is pure functions in src/core with property-based tests.
+- Mobile portrait first. Static deploy on Vercel.
+- Small changes. Never rewrite working files.
