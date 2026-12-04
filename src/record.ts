@@ -534,19 +534,21 @@ async function startRecordingSession() {
 
   resizeCanvas()
 
-  const cameraOk = await startCamera()
-  if (!cameraOk) return
-  const modelOk = await loadLandmarker()
-  if (!modelOk) return
+  // Start audio immediately while the user gesture is still active
+  audio.currentTime = SONG_CLIP_START
+  audio.playbackRate = SPEED
+  const audioPlayPromise = audio.play()
 
-  // Prime the smoothing buffer for a second before the first beat.
+  const cameraOk = await startCamera()
+  if (!cameraOk) { audio.pause(); return }
+  const modelOk = await loadLandmarker()
+  if (!modelOk) { audio.pause(); return }
+
+  // Start render loop
   rafId = requestAnimationFrame(recordLoop)
-  await new Promise((r) => setTimeout(r, 1000))
 
   try {
-    audio.currentTime = SONG_CLIP_START
-    audio.playbackRate = SPEED
-    await audio.play()
+    await audioPlayPromise
   } catch (err) {
     console.error(err)
     showStatus(`Could not play the song from ${SONG_URL}. Check that the file exists.`)
