@@ -1,0 +1,433 @@
+{
+  "pbtResults": {
+    "10.1 Property 1: Identical poses score 1.0": {
+      "status": "passed",
+      "lastRunTimestamp": 1796358828902
+    },
+    "10.6 Property 6: Low visibility disables a joint": {
+      "status": "passed",
+      "lastRunTimestamp": 1796359244065
+    },
+    "10.3 Property 3: Translation and scale invariance": {
+      "status": "passed",
+      "lastRunTimestamp": 1796359246982
+    },
+    "10.4 Property 4: Random poses rarely pass": {
+      "status": "passed",
+      "lastRunTimestamp": 1796360758140
+    },
+    "10.7 Property 7: Skip threshold fails the keyframe": {
+      "status": "passed",
+      "lastRunTimestamp": 1796360779072
+    }
+  },
+  "executionHistory": {
+    "1. Scaffold test infrastructure and project wiring": [
+      {
+        "executionId": "81b8e346-b0f3-4551-9dad-c9bcbdce246e",
+        "chatSessionId": "sess_fa2de4e3-2ef8-4686-add5-b2a967aa4c4b",
+        "timestamp": 1796352486941
+      },
+      {
+        "executionId": "81b8e346-b0f3-4551-9dad-c9bcbdce246e",
+        "chatSessionId": "sess_fa2de4e3-2ef8-4686-add5-b2a967aa4c4b",
+        "timestamp": 1796352500845
+      },
+      {
+        "executionId": "81b8e346-b0f3-4551-9dad-c9bcbdce246e",
+        "chatSessionId": "sess_fa2de4e3-2ef8-4686-add5-b2a967aa4c4b",
+        "timestamp": 1796353460690
+      }
+    ],
+    "2.1 Create `src/core/types.ts`": [
+      {
+        "executionId": "81b8e346-b0f3-4551-9dad-c9bcbdce246e",
+        "chatSessionId": "sess_fa2de4e3-2ef8-4686-add5-b2a967aa4c4b",
+        "timestamp": 1796352489157
+      },
+      {
+        "executionId": "81b8e346-b0f3-4551-9dad-c9bcbdce246e",
+        "chatSessionId": "sess_fa2de4e3-2ef8-4686-add5-b2a967aa4c4b",
+        "timestamp": 1796353465231
+      },
+      {
+        "executionId": "81b8e346-b0f3-4551-9dad-c9bcbdce246e",
+        "chatSessionId": "sess_fa2de4e3-2ef8-4686-add5-b2a967aa4c4b",
+        "timestamp": 1796353977689
+      }
+    ],
+    "3.1 Implement `src/core/angles.ts`": [
+      {
+        "executionId": "81b8e346-b0f3-4551-9dad-c9bcbdce246e",
+        "chatSessionId": "sess_fa2de4e3-2ef8-4686-add5-b2a967aa4c4b",
+        "timestamp": 1796352489679
+      },
+      {
+        "executionId": "81b8e346-b0f3-4551-9dad-c9bcbdce246e",
+        "chatSessionId": "sess_fa2de4e3-2ef8-4686-add5-b2a967aa4c4b",
+        "timestamp": 1796353981863
+      },
+      {
+        "executionId": "81b8e346-b0f3-4551-9dad-c9bcbdce246e",
+        "chatSessionId": "sess_fa2de4e3-2ef8-4686-add5-b2a967aa4c4b",
+        "timestamp": 1796355168816
+      }
+    ],
+    "4.1 Implement `src/core/scoring.ts` — `scoreJoint`": [
+      {
+        "executionId": "81b8e346-b0f3-4551-9dad-c9bcbdce246e",
+        "chatSessionId": "sess_fa2de4e3-2ef8-4686-add5-b2a967aa4c4b",
+        "timestamp": 1796352489991
+      },
+      {
+        "executionId": "81b8e346-b0f3-4551-9dad-c9bcbdce246e",
+        "chatSessionId": "sess_fa2de4e3-2ef8-4686-add5-b2a967aa4c4b",
+        "timestamp": 1796355176905
+      },
+      {
+        "executionId": "81b8e346-b0f3-4551-9dad-c9bcbdce246e",
+        "chatSessionId": "sess_fa2de4e3-2ef8-4686-add5-b2a967aa4c4b",
+        "timestamp": 1796355707192
+      }
+    ],
+    "5.1 Implement `scoreKeyframe` in `src/core/scoring.ts`": [
+      {
+        "executionId": "81b8e346-b0f3-4551-9dad-c9bcbdce246e",
+        "chatSessionId": "sess_fa2de4e3-2ef8-4686-add5-b2a967aa4c4b",
+        "timestamp": 1796352490605
+      },
+      {
+        "executionId": "81b8e346-b0f3-4551-9dad-c9bcbdce246e",
+        "chatSessionId": "sess_fa2de4e3-2ef8-4686-add5-b2a967aa4c4b",
+        "timestamp": 1796355712081
+      },
+      {
+        "executionId": "81b8e346-b0f3-4551-9dad-c9bcbdce246e",
+        "chatSessionId": "sess_fa2de4e3-2ef8-4686-add5-b2a967aa4c4b",
+        "timestamp": 1796355985918
+      }
+    ],
+    "6.1 Implement `src/core/choreography.ts`": [
+      {
+        "executionId": "81b8e346-b0f3-4551-9dad-c9bcbdce246e",
+        "chatSessionId": "sess_fa2de4e3-2ef8-4686-add5-b2a967aa4c4b",
+        "timestamp": 1796352491008
+      },
+      {
+        "executionId": "81b8e346-b0f3-4551-9dad-c9bcbdce246e",
+        "chatSessionId": "sess_fa2de4e3-2ef8-4686-add5-b2a967aa4c4b",
+        "timestamp": 1796355991827
+      },
+      {
+        "executionId": "81b8e346-b0f3-4551-9dad-c9bcbdce246e",
+        "chatSessionId": "sess_fa2de4e3-2ef8-4686-add5-b2a967aa4c4b",
+        "timestamp": 1796356287926
+      }
+    ],
+    "7.1 Create `src/core/index.ts`": [
+      {
+        "executionId": "81b8e346-b0f3-4551-9dad-c9bcbdce246e",
+        "chatSessionId": "sess_fa2de4e3-2ef8-4686-add5-b2a967aa4c4b",
+        "timestamp": 1796352491263
+      },
+      {
+        "executionId": "81b8e346-b0f3-4551-9dad-c9bcbdce246e",
+        "chatSessionId": "sess_fa2de4e3-2ef8-4686-add5-b2a967aa4c4b",
+        "timestamp": 1796356292973
+      },
+      {
+        "executionId": "81b8e346-b0f3-4551-9dad-c9bcbdce246e",
+        "chatSessionId": "sess_fa2de4e3-2ef8-4686-add5-b2a967aa4c4b",
+        "timestamp": 1796356691164
+      }
+    ],
+    "8. Checkpoint - Core implemented, unit tests green": [
+      {
+        "executionId": "81b8e346-b0f3-4551-9dad-c9bcbdce246e",
+        "chatSessionId": "sess_fa2de4e3-2ef8-4686-add5-b2a967aa4c4b",
+        "timestamp": 1796352491536
+      },
+      {
+        "executionId": "81b8e346-b0f3-4551-9dad-c9bcbdce246e",
+        "chatSessionId": "sess_fa2de4e3-2ef8-4686-add5-b2a967aa4c4b",
+        "timestamp": 1796356695920
+      },
+      {
+        "executionId": "81b8e346-b0f3-4551-9dad-c9bcbdce246e",
+        "chatSessionId": "sess_fa2de4e3-2ef8-4686-add5-b2a967aa4c4b",
+        "timestamp": 1796356785127
+      }
+    ],
+    "9.1 Create fast-check arbitraries in `src/core/__tests__/arbitraries.ts`": [
+      {
+        "executionId": "81b8e346-b0f3-4551-9dad-c9bcbdce246e",
+        "chatSessionId": "sess_fa2de4e3-2ef8-4686-add5-b2a967aa4c4b",
+        "timestamp": 1796352491778
+      },
+      {
+        "executionId": "81b8e346-b0f3-4551-9dad-c9bcbdce246e",
+        "chatSessionId": "sess_fa2de4e3-2ef8-4686-add5-b2a967aa4c4b",
+        "timestamp": 1796356791262
+      },
+      {
+        "executionId": "81b8e346-b0f3-4551-9dad-c9bcbdce246e",
+        "chatSessionId": "sess_fa2de4e3-2ef8-4686-add5-b2a967aa4c4b",
+        "timestamp": 1796358077346
+      }
+    ],
+    "11.1 Purity test and static import check": [
+      {
+        "executionId": "81b8e346-b0f3-4551-9dad-c9bcbdce246e",
+        "chatSessionId": "sess_fa2de4e3-2ef8-4686-add5-b2a967aa4c4b",
+        "timestamp": 1796352492086
+      },
+      {
+        "executionId": "81b8e346-b0f3-4551-9dad-c9bcbdce246e",
+        "chatSessionId": "sess_fa2de4e3-2ef8-4686-add5-b2a967aa4c4b",
+        "timestamp": 1796360821451
+      },
+      {
+        "executionId": "81b8e346-b0f3-4551-9dad-c9bcbdce246e",
+        "chatSessionId": "sess_fa2de4e3-2ef8-4686-add5-b2a967aa4c4b",
+        "timestamp": 1796361066840
+      }
+    ],
+    "12. Final checkpoint - Full suite green": [
+      {
+        "executionId": "81b8e346-b0f3-4551-9dad-c9bcbdce246e",
+        "chatSessionId": "sess_fa2de4e3-2ef8-4686-add5-b2a967aa4c4b",
+        "timestamp": 1796352492315
+      },
+      {
+        "executionId": "81b8e346-b0f3-4551-9dad-c9bcbdce246e",
+        "chatSessionId": "sess_fa2de4e3-2ef8-4686-add5-b2a967aa4c4b",
+        "timestamp": 1796361072306
+      },
+      {
+        "executionId": "81b8e346-b0f3-4551-9dad-c9bcbdce246e",
+        "chatSessionId": "sess_fa2de4e3-2ef8-4686-add5-b2a967aa4c4b",
+        "timestamp": 1796361773742
+      }
+    ],
+    "2. Core types and joint constants": [
+      {
+        "executionId": "81b8e346-b0f3-4551-9dad-c9bcbdce246e",
+        "chatSessionId": "sess_fa2de4e3-2ef8-4686-add5-b2a967aa4c4b",
+        "timestamp": 1796353977991
+      }
+    ],
+    "3. Angle computation": [
+      {
+        "executionId": "81b8e346-b0f3-4551-9dad-c9bcbdce246e",
+        "chatSessionId": "sess_fa2de4e3-2ef8-4686-add5-b2a967aa4c4b",
+        "timestamp": 1796355169104
+      }
+    ],
+    "4. Per-joint scoring": [
+      {
+        "executionId": "81b8e346-b0f3-4551-9dad-c9bcbdce246e",
+        "chatSessionId": "sess_fa2de4e3-2ef8-4686-add5-b2a967aa4c4b",
+        "timestamp": 1796355707529
+      }
+    ],
+    "5. Keyframe scoring and verdict": [
+      {
+        "executionId": "81b8e346-b0f3-4551-9dad-c9bcbdce246e",
+        "chatSessionId": "sess_fa2de4e3-2ef8-4686-add5-b2a967aa4c4b",
+        "timestamp": 1796355986317
+      }
+    ],
+    "6. Choreography parse/format": [
+      {
+        "executionId": "81b8e346-b0f3-4551-9dad-c9bcbdce246e",
+        "chatSessionId": "sess_fa2de4e3-2ef8-4686-add5-b2a967aa4c4b",
+        "timestamp": 1796356288473
+      }
+    ],
+    "7. Public barrel and purity boundary": [
+      {
+        "executionId": "81b8e346-b0f3-4551-9dad-c9bcbdce246e",
+        "chatSessionId": "sess_fa2de4e3-2ef8-4686-add5-b2a967aa4c4b",
+        "timestamp": 1796356691593
+      }
+    ],
+    "9. Property-based test infrastructure": [
+      {
+        "executionId": "81b8e346-b0f3-4551-9dad-c9bcbdce246e",
+        "chatSessionId": "sess_fa2de4e3-2ef8-4686-add5-b2a967aa4c4b",
+        "timestamp": 1796358078542
+      }
+    ],
+    "10.1 Property 1: Identical poses score 1.0": [
+      {
+        "executionId": "81b8e346-b0f3-4551-9dad-c9bcbdce246e",
+        "chatSessionId": "sess_fa2de4e3-2ef8-4686-add5-b2a967aa4c4b",
+        "timestamp": 1796358089175
+      },
+      {
+        "executionId": "81b8e346-b0f3-4551-9dad-c9bcbdce246e",
+        "chatSessionId": "sess_fa2de4e3-2ef8-4686-add5-b2a967aa4c4b",
+        "timestamp": 1796358374505
+      },
+      {
+        "executionId": "81b8e346-b0f3-4551-9dad-c9bcbdce246e",
+        "chatSessionId": "sess_fa2de4e3-2ef8-4686-add5-b2a967aa4c4b",
+        "timestamp": 1796359380818
+      }
+    ],
+    "10.2 Property 2: Scores are bounded": [
+      {
+        "executionId": "81b8e346-b0f3-4551-9dad-c9bcbdce246e",
+        "chatSessionId": "sess_fa2de4e3-2ef8-4686-add5-b2a967aa4c4b",
+        "timestamp": 1796358093951
+      },
+      {
+        "executionId": "81b8e346-b0f3-4551-9dad-c9bcbdce246e",
+        "chatSessionId": "sess_fa2de4e3-2ef8-4686-add5-b2a967aa4c4b",
+        "timestamp": 1796358449187
+      },
+      {
+        "executionId": "81b8e346-b0f3-4551-9dad-c9bcbdce246e",
+        "chatSessionId": "sess_fa2de4e3-2ef8-4686-add5-b2a967aa4c4b",
+        "timestamp": 1796359382107
+      }
+    ],
+    "10.3 Property 3: Translation and scale invariance": [
+      {
+        "executionId": "81b8e346-b0f3-4551-9dad-c9bcbdce246e",
+        "chatSessionId": "sess_fa2de4e3-2ef8-4686-add5-b2a967aa4c4b",
+        "timestamp": 1796358099466
+      },
+      {
+        "executionId": "81b8e346-b0f3-4551-9dad-c9bcbdce246e",
+        "chatSessionId": "sess_fa2de4e3-2ef8-4686-add5-b2a967aa4c4b",
+        "timestamp": 1796358453980
+      },
+      {
+        "executionId": "81b8e346-b0f3-4551-9dad-c9bcbdce246e",
+        "chatSessionId": "sess_fa2de4e3-2ef8-4686-add5-b2a967aa4c4b",
+        "timestamp": 1796359382742
+      }
+    ],
+    "10.4 Property 4: Random poses rarely pass": [
+      {
+        "executionId": "81b8e346-b0f3-4551-9dad-c9bcbdce246e",
+        "chatSessionId": "sess_fa2de4e3-2ef8-4686-add5-b2a967aa4c4b",
+        "timestamp": 1796358107943
+      },
+      {
+        "executionId": "81b8e346-b0f3-4551-9dad-c9bcbdce246e",
+        "chatSessionId": "sess_fa2de4e3-2ef8-4686-add5-b2a967aa4c4b",
+        "timestamp": 1796359389233
+      },
+      {
+        "executionId": "81b8e346-b0f3-4551-9dad-c9bcbdce246e",
+        "chatSessionId": "sess_fa2de4e3-2ef8-4686-add5-b2a967aa4c4b",
+        "timestamp": 1796360809038
+      }
+    ],
+    "10.5 Property 5: Choreography round trip": [
+      {
+        "executionId": "81b8e346-b0f3-4551-9dad-c9bcbdce246e",
+        "chatSessionId": "sess_fa2de4e3-2ef8-4686-add5-b2a967aa4c4b",
+        "timestamp": 1796358112309
+      },
+      {
+        "executionId": "81b8e346-b0f3-4551-9dad-c9bcbdce246e",
+        "chatSessionId": "sess_fa2de4e3-2ef8-4686-add5-b2a967aa4c4b",
+        "timestamp": 1796358456234
+      },
+      {
+        "executionId": "81b8e346-b0f3-4551-9dad-c9bcbdce246e",
+        "chatSessionId": "sess_fa2de4e3-2ef8-4686-add5-b2a967aa4c4b",
+        "timestamp": 1796359383494
+      }
+    ],
+    "10.6 Property 6: Low visibility disables a joint": [
+      {
+        "executionId": "81b8e346-b0f3-4551-9dad-c9bcbdce246e",
+        "chatSessionId": "sess_fa2de4e3-2ef8-4686-add5-b2a967aa4c4b",
+        "timestamp": 1796358119745
+      },
+      {
+        "executionId": "81b8e346-b0f3-4551-9dad-c9bcbdce246e",
+        "chatSessionId": "sess_fa2de4e3-2ef8-4686-add5-b2a967aa4c4b",
+        "timestamp": 1796358459726
+      },
+      {
+        "executionId": "81b8e346-b0f3-4551-9dad-c9bcbdce246e",
+        "chatSessionId": "sess_fa2de4e3-2ef8-4686-add5-b2a967aa4c4b",
+        "timestamp": 1796359384113
+      }
+    ],
+    "10.7 Property 7: Skip threshold fails the keyframe": [
+      {
+        "executionId": "81b8e346-b0f3-4551-9dad-c9bcbdce246e",
+        "chatSessionId": "sess_fa2de4e3-2ef8-4686-add5-b2a967aa4c4b",
+        "timestamp": 1796358124914
+      },
+      {
+        "executionId": "81b8e346-b0f3-4551-9dad-c9bcbdce246e",
+        "chatSessionId": "sess_fa2de4e3-2ef8-4686-add5-b2a967aa4c4b",
+        "timestamp": 1796359390257
+      },
+      {
+        "executionId": "81b8e346-b0f3-4551-9dad-c9bcbdce246e",
+        "chatSessionId": "sess_fa2de4e3-2ef8-4686-add5-b2a967aa4c4b",
+        "timestamp": 1796360810314
+      }
+    ],
+    "3.2 Write unit tests for angle computation": [
+      {
+        "executionId": "81b8e346-b0f3-4551-9dad-c9bcbdce246e",
+        "chatSessionId": "sess_fa2de4e3-2ef8-4686-add5-b2a967aa4c4b",
+        "timestamp": 1796358133359
+      },
+      {
+        "executionId": "81b8e346-b0f3-4551-9dad-c9bcbdce246e",
+        "chatSessionId": "sess_fa2de4e3-2ef8-4686-add5-b2a967aa4c4b",
+        "timestamp": 1796358137620
+      },
+      {
+        "executionId": "81b8e346-b0f3-4551-9dad-c9bcbdce246e",
+        "chatSessionId": "sess_fa2de4e3-2ef8-4686-add5-b2a967aa4c4b",
+        "timestamp": 1796358337150
+      }
+    ],
+    "10. Property tests P1–P7": [
+      {
+        "executionId": "81b8e346-b0f3-4551-9dad-c9bcbdce246e",
+        "chatSessionId": "sess_fa2de4e3-2ef8-4686-add5-b2a967aa4c4b",
+        "timestamp": 1796359381674
+      }
+    ],
+    "11. Purity smoke check": [
+      {
+        "executionId": "81b8e346-b0f3-4551-9dad-c9bcbdce246e",
+        "chatSessionId": "sess_fa2de4e3-2ef8-4686-add5-b2a967aa4c4b",
+        "timestamp": 1796361067754
+      }
+    ],
+    "4.2 Write unit tests for `scoreJoint`": [
+      {
+        "executionId": "81b8e346-b0f3-4551-9dad-c9bcbdce246e",
+        "chatSessionId": "sess_fa2de4e3-2ef8-4686-add5-b2a967aa4c4b",
+        "timestamp": 1796361792787
+      }
+    ],
+    "5.2 Write unit tests for `scoreKeyframe`": [
+      {
+        "executionId": "81b8e346-b0f3-4551-9dad-c9bcbdce246e",
+        "chatSessionId": "sess_fa2de4e3-2ef8-4686-add5-b2a967aa4c4b",
+        "timestamp": 1796361793595
+      }
+    ],
+    "6.2 Write unit tests for choreography parsing/formatting": [
+      {
+        "executionId": "81b8e346-b0f3-4551-9dad-c9bcbdce246e",
+        "chatSessionId": "sess_fa2de4e3-2ef8-4686-add5-b2a967aa4c4b",
+        "timestamp": 1796361793913
+      }
+    ]
+  }
+}
