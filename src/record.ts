@@ -545,6 +545,8 @@ async function startRecordingSession() {
 
   try {
     audio.currentTime = SONG_CLIP_START
+    audio.playbackRate = SPEED
+    await audio.play()
   } catch (err) {
     console.error(err)
     showStatus(`Could not play the song from ${SONG_URL}. Check that the file exists.`)
