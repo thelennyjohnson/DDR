@@ -1,0 +1,5 @@
+{
+  "rewrites": [
+    { "source": "/record", "destination": "/record.html" }
+  ]
+}
