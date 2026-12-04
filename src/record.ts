@@ -2,7 +2,7 @@
  * Hidden /record page — choreography recording studio.
  *
  * - Plays public/audio/song.mp3 at 0.6x speed with the camera on.
- * - Tracks beats at BPM 127 (beat index derived from song position).
+ * - Tracks beats at BPM 100 (beat index derived from song position).
  * - At every 2nd beat, saves the average of the last 5 detected pose
  *   frames (world landmarks + computed joint angles) as a keyframe.
  * - When the song ends, offers choreography.json download.
@@ -75,7 +75,7 @@ function getMobileDetectSource(
 // Constants
 // ---------------------------------------------------------------------------
 
-const BPM = 127
+const BPM = 100
 const SPEED = 1.0
 const SMOOTH_FRAMES = 5
 /** Real-time seconds per song beat at the slowed playback speed. */
@@ -109,7 +109,7 @@ app.innerHTML = `
 
   <div class="hud" hidden>
     <div class="panel">
-      <div class="label">Beat (BPM 127)</div>
+      <div class="label">Beat (BPM 100)</div>
       <div class="value" id="beat-value">0</div>
     </div>
     <div class="panel">
