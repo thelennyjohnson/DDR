@@ -38,7 +38,7 @@ app.innerHTML = `
       <button id="btn-dance"   class="neon-btn neon-btn--primary" type="button">Dance Now</button>
       <button id="btn-gallery" class="neon-btn neon-btn--secondary" type="button">Score Gallery</button>
     </div>
-    <p class="privacy-note">🔒 Completely private — all data stays on your device</p>
+    <p class="privacy-note">This app is completely private.<br>Your data stays on your device.</p>
   </div>
   <div id="screen-frame" class="screen hidden">
     <p class="frame-hint">Step back until your whole body fits in the frame</p>

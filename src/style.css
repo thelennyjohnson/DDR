@@ -7,10 +7,10 @@ html,body{height:100%;background:#05070d;font-family:system-ui,-apple-system,san
 .screen{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(16px,4vh,32px);padding:clamp(20px,6vw,52px);text-align:center;transition:opacity .35s ease}
 .screen.hidden{opacity:0;pointer-events:none}
 #screen-landing{background:rgba(5,7,13,1)}
-.landing-title{font-size:clamp(28px,9vw,72px);font-weight:900;color:#fff;text-shadow:0 0 30px rgba(255,43,214,.8),0 0 60px rgba(255,43,214,.4);word-break:break-word;hyphens:auto;max-width:90vw;text-align:center;animation:wave-float 3s ease-in-out infinite,hue-spin 6s linear infinite}
+.landing-title{font-size:clamp(28px,9vw,72px);font-weight:900;line-height:1.05;letter-spacing:.03em;text-align:center;word-break:break-word;hyphens:auto;max-width:90vw;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.15);text-shadow:2px 2px 0 hsl(300,100%,55%),4px 4px 0 hsl(270,100%,55%),6px 6px 0 hsl(240,100%,60%),8px 8px 0 hsl(210,100%,55%),10px 10px 0 hsl(180,100%,50%),12px 12px 0 hsl(150,100%,50%),14px 14px 0 hsl(120,100%,45%),16px 16px 0 hsl(90,100%,50%),18px 18px 0 hsl(60,100%,50%),20px 20px 0 hsl(30,100%,55%),22px 22px 0 hsl(0,100%,55%),0 0 40px rgba(255,80,220,.9),0 0 80px rgba(80,220,255,.6),0 0 120px rgba(255,255,80,.3);animation:wave-float 3s ease-in-out infinite,hue-spin 4s linear infinite;transition:transform .12s ease}
 @keyframes wave-float{0%{transform:translateY(-8px) translateX(-4px)}50%{transform:translateY(8px) translateX(4px)}100%{transform:translateY(-8px) translateX(-4px)}}
 @keyframes hue-spin{from{filter:hue-rotate(0deg)}to{filter:hue-rotate(360deg)}}
-.privacy-note{font-size:12px;color:rgba(255,255,255,.35);letter-spacing:.08em;margin-top:auto;padding-bottom:max(env(safe-area-inset-bottom,0px),16px)}
+.privacy-note{font-size:13px;color:rgba(255,255,255,.4);letter-spacing:.04em;line-height:1.6;text-align:center;margin-top:auto;padding-bottom:max(env(safe-area-inset-bottom,0px),20px);max-width:30ch}
 .btn-group{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%;max-width:340px}
 .neon-btn{appearance:none;width:100%;padding:18px 28px;border-radius:999px;font-size:clamp(14px,4vw,18px);font-weight:800;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;border:none;transition:transform .1s,filter .15s;-webkit-tap-highlight-color:transparent;color:#fff}
 .neon-btn:active{transform:scale(.95)}
