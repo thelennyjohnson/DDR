@@ -1,17 +1,14 @@
 import './style.css'
-import {
-  FilesetResolver,
-  PoseLandmarker,
-  type NormalizedLandmark,
-} from '@mediapipe/tasks-vision'
-import { parseChoreography } from './core'
-import type { Choreography } from './core'
+import { FilesetResolver, PoseLandmarker, type NormalizedLandmark } from '@mediapipe/tasks-vision'
+import { parseChoreography, type Choreography } from './core'
 
 const BPM = 100
 const SONG_URL = '/audio/song.mp3'
 const BEAT_MS = 60_000 / BPM
 const LEAD_MS = BEAT_MS
 const CHOREO_URL = '/src/data/choreography.json'
+const GALLERY_KEY = 'ddr_gallery_v1'
+const GALLERY_MAX = 5
 
 function isMobile(): boolean {
   return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
@@ -23,35 +20,29 @@ let offCtx: OffscreenCanvasRenderingContext2D | CanvasRenderingContext2D | null 
 
 function mobileSource(v: HTMLVideoElement): OffscreenCanvas | HTMLCanvasElement {
   const s = Math.min(1, MOBILE_MAX_W / v.videoWidth, MOBILE_MAX_H / v.videoHeight)
-  const w = Math.round(v.videoWidth * s), h = Math.round(v.videoHeight * s)
-  if (!offCvs || offCvs.width !== w || offCvs.height !== h) {
+  const w = Math.round(v.videoWidth * s), h2 = Math.round(v.videoHeight * s)
+  if (!offCvs || offCvs.width !== w || offCvs.height !== h2) {
     offCvs = typeof OffscreenCanvas !== 'undefined'
-      ? new OffscreenCanvas(w, h)
-      : Object.assign(document.createElement('canvas'), { width: w, height: h })
-    offCtx = offCvs.getContext('2d') as OffscreenCanvasRenderingContext2D | CanvasRenderingContext2D
+      ? new OffscreenCanvas(w, h2)
+      : Object.assign(document.createElement('canvas'), { width: w, height: h2 })
+    offCtx = offCvs.getContext("2d") as OffscreenCanvasRenderingContext2D | CanvasRenderingContext2D
   }
-  offCtx!.drawImage(v, 0, 0, w, h)
+  offCtx!.drawImage(v, 0, 0, w, h2)
   return offCvs
 }
-
 const app = document.querySelector<HTMLDivElement>('#app')!
 app.innerHTML = `
-  <video id="bg-cam" playsinline muted autoplay></video>
-  <div class="cam-vignette"></div>
-  <div id="screen-tap" class="screen">
-    <span class="tap-hint">Tap to enter</span>
-  </div>
-  <div id="screen-landing" class="screen hidden">
+  <div id="screen-landing" class="screen">
     <h1 class="landing-title">Dance Dance<br>Resurrection</h1>
     <div class="btn-group">
-      <button id="btn-dance"   class="neon-btn neon-btn--pink" type="button">Dance Now</button>
-      <button id="btn-gallery" class="neon-btn neon-btn--cyan" type="button">Dance Gallery</button>
+      <button id="btn-dance"   class="neon-btn neon-btn--primary" type="button">Dance Now</button>
+      <button id="btn-gallery" class="neon-btn neon-btn--secondary" type="button">Score Gallery</button>
     </div>
+    <p class="privacy-note">🔒 Completely private — all data stays on your device</p>
   </div>
   <div id="screen-frame" class="screen hidden">
-    <p class="frame-hint">Stand back so your whole body fits in frame</p>
-    <p class="frame-sub">Head, arms raised, and legs &mdash; nothing touching the edges</p>
-    <p class="frame-status" id="frame-status">Loading&hellip;</p>
+    <p class="frame-hint">Step back until your whole body fits in the frame</p>
+    <span class="frame-ready" id="frame-ready">You’re Ready To Dance!</span>
   </div>
   <div id="screen-wave" class="screen hidden">
     <p class="wave-hint">Wave to start!</p>
@@ -61,84 +52,65 @@ app.innerHTML = `
     <div class="countdown-num" id="countdown-num">3</div>
   </div>
   <div id="screen-game" class="screen hidden">
-    <div class="score-hud">
-      <span class="score-label">Score</span>
-      <span class="score-val" id="score-val">0</span>
+    <div class="game-hud">
+      <div class="hud-pill"><span class="hud-label">Beat</span><span class="hud-val hud-val--cyan" id="hud-beat">0</span></div>
+      <div class="hud-pill"><span class="hud-label">BPM</span><span class="hud-val" id="hud-bpm">100</span></div>
+      <div class="hud-pill"><span class="hud-label">Score</span><span class="hud-val hud-val--pink" id="hud-score">0</span></div>
     </div>
+    <div class="motivator" id="motivator"></div>
   </div>
   <div id="screen-end" class="screen hidden">
-    <p class="end-title">Your Score</p>
-    <p class="end-score" id="end-score">0</p>
-    <p class="end-label">points</p>
-    <div class="btn-group" style="margin-top:8px">
-      <button id="btn-challenge" class="neon-btn neon-btn--pink" type="button">Challenge a Friend</button>
-      <button id="btn-replay"    class="neon-btn neon-btn--cyan" type="button">Play Again</button>
+    <div class="end-card-wrap">
+      <h1 class="end-title">GAME OVER</h1>
+      <p class="end-score-num" id="end-score">0</p>
+      <p class="end-meta" id="end-meta">0 beats &bull; 0s</p>
+      <canvas id="end-card" style="border-radius:12px;width:100%;max-width:360px"></canvas>
+      <div class="end-btn-row">
+        <button id="btn-download"  class="neon-btn neon-btn--primary"   type="button">Download Score Card</button>
+        <button id="btn-share"     class="neon-btn neon-btn--secondary"  type="button">Share</button>
+        <button id="btn-challenge" class="neon-btn neon-btn--primary"   type="button">Challenge a Friend</button>
+        <button id="btn-replay"    class="neon-btn neon-btn--secondary"  type="button">Play Again</button>
+      </div>
     </div>
+  </div>
+  <div id="screen-gallery" class="screen hidden">
+    <h2 class="gallery-title">Score Gallery</h2>
+    <div class="gallery-grid" id="gallery-grid"></div>
+    <button id="btn-gallery-back" class="neon-btn neon-btn--secondary" type="button" style="max-width:280px">Back</button>
   </div>
   <canvas id="stage"></canvas>
   <video  id="camera" playsinline muted autoplay></video>
   <p class="status-err" id="status-err"></p>
 `
 
-const bgCam        = document.querySelector<HTMLVideoElement>('#bg-cam')!
-const scrTap       = document.querySelector<HTMLDivElement>('#screen-tap')!
 const scrLanding   = document.querySelector<HTMLDivElement>('#screen-landing')!
 const scrFrame     = document.querySelector<HTMLDivElement>('#screen-frame')!
 const scrWave      = document.querySelector<HTMLDivElement>('#screen-wave')!
 const scrCountdown = document.querySelector<HTMLDivElement>('#screen-countdown')!
 const scrGame      = document.querySelector<HTMLDivElement>('#screen-game')!
 const scrEnd       = document.querySelector<HTMLDivElement>('#screen-end')!
-const frameStatus  = document.querySelector<HTMLParagraphElement>('#frame-status')!
+const scrGallery   = document.querySelector<HTMLDivElement>('#screen-gallery')!
+const frameReadyEl = document.querySelector<HTMLSpanElement>('#frame-ready')!
 const countdownNum = document.querySelector<HTMLDivElement>('#countdown-num')!
-const scoreVal     = document.querySelector<HTMLSpanElement>('#score-val')!
-const endScore     = document.querySelector<HTMLSpanElement>('#end-score')!
+const hudBeatEl    = document.querySelector<HTMLSpanElement>('#hud-beat')!
+const hudScoreEl   = document.querySelector<HTMLSpanElement>('#hud-score')!
+const motivatorEl  = document.querySelector<HTMLDivElement>('#motivator')!
+const endScoreEl   = document.querySelector<HTMLParagraphElement>('#end-score')!
+const endMetaEl    = document.querySelector<HTMLParagraphElement>('#end-meta')!
 const statusErr    = document.querySelector<HTMLParagraphElement>('#status-err')!
 const canvas       = document.querySelector<HTMLCanvasElement>('#stage')!
 const ctx          = canvas.getContext('2d')!
 const video        = document.querySelector<HTMLVideoElement>('#camera')!
 
-function showErr(msg: string) { statusErr.textContent = msg; statusErr.style.display = 'block' }
-function show(el: HTMLElement) { el.classList.remove('hidden') }
-function hide(el: HTMLElement) { el.classList.add('hidden') }
-function only(el: HTMLElement) {
-  for (const sc of [scrTap,scrLanding,scrFrame,scrWave,scrCountdown,scrGame,scrEnd]) hide(sc)
-  show(el)
-}
+const ALL_SCREENS = [scrLanding,scrFrame,scrWave,scrCountdown,scrGame,scrEnd,scrGallery]
+function only(el: HTMLElement) { ALL_SCREENS.forEach(s => s.classList.add("hidden")); el.classList.remove("hidden") }
+function showErr(msg: string) { statusErr.textContent=msg; statusErr.style.display="block" }
 
-const bgAudio = new Audio(SONG_URL)
-bgAudio.loop = true
-bgAudio.volume = 0.55
 const gameAudio = new Audio(SONG_URL)
 gameAudio.volume = 1
 
-async function startBgCam() {
-  try {
-    const stream = await navigator.mediaDevices.getUserMedia({
-      audio: false,
-      video: isMobile()
-        ? { facingMode: 'user', width: { ideal: 480 }, height: { ideal: 640 } }
-        : { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } },
-    })
-    bgCam.srcObject = stream
-    await bgCam.play()
-    bgCam.classList.add('ready')
-  } catch (_) {}
-}
-
-scrTap.addEventListener('click', async () => {
-  bgAudio.play().catch(() => {})
-  await startBgCam()
-  only(scrLanding)
-}, { once: true })
-
-document.querySelector('#btn-dance')!.addEventListener('click', () => {
-  bgAudio.pause()
-  hide(scrLanding)
-  startGame()
-})
-document.querySelector('#btn-gallery')!.addEventListener('click', () => {
-  alert('Dance Gallery coming soon!')
-})
+document.querySelector('#btn-dance')!.addEventListener('click',()=>{ startGame() })
+document.querySelector('#btn-gallery')!.addEventListener('click',()=>{ showGallery() })
 
 let landmarker: PoseLandmarker | null = null
 
@@ -155,7 +127,7 @@ async function loadLandmarker(): Promise<boolean> {
       return true
     } catch (err) {
       if (delegate === 'CPU') { console.error(err); showErr('Could not load pose model.'); return false }
-      console.warn('delegate ' + delegate + ' failed, retrying with CPU', err)
+      console.warn('delegate '+delegate+' failed, retrying CPU', err)
     }
   }
   return false
@@ -175,8 +147,8 @@ async function startCamera(): Promise<boolean> {
   } catch (err) {
     const name = err instanceof DOMException ? err.name : ''
     showErr(name === 'NotAllowedError' || name === 'SecurityError'
-      ? 'Camera access denied — allow it in settings and reload.'
-      : 'No camera found on this device.')
+      ? 'Camera denied — allow in settings and reload.'
+      : 'No camera found.')
     return false
   }
 }
@@ -227,7 +199,7 @@ function drawVideoDimmed() {
 function drawPlayerSkeleton(lm: NormalizedLandmark[]) {
   if (lm.length < 33) return
   const t = coverTransform()
-  const pts = lm.map(p => t.toCanvas(p))
+  const pts = lm.map(pt => t.toCanvas(pt))
   const c = '#00e5ff'
   ctx.save()
   ctx.lineCap = 'round'; ctx.lineJoin = 'round'
@@ -250,18 +222,19 @@ function drawRefSkeleton(wl: WLandmark[]) {
   if (wl.length < 33) return
   const cw = canvas.width, ch = canvas.height
   let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity
-  for (const p of wl) {
-    if (p.x<minX) minX=p.x; if (p.x>maxX) maxX=p.x
-    if (p.y<minY) minY=p.y; if (p.y>maxY) maxY=p.y
+  for (const pt of wl) {
+    if (pt.x<minX) minX=pt.x; if (pt.x>maxX) maxX=pt.x
+    if (pt.y<minY) minY=pt.y; if (pt.y>maxY) maxY=pt.y
   }
   const margin = 0.78
-  const s = Math.min((cw*margin)/Math.max(maxX-minX,.05), (ch*margin)/Math.max(maxY-minY,.05))
+  const sc = Math.min((cw*margin)/Math.max(maxX-minX,.05),(ch*margin)/Math.max(maxY-minY,.05))
   const cx=(minX+maxX)/2, cy=(minY+maxY)/2
-  const toC = (p: WLandmark) => ({ x: cw/2-(p.x-cx)*s, y: ch/2+(p.y-cy)*s })
+  // back-facing: x is NOT negated, so right=right for the user following along
+  const toC = (pt: WLandmark) => ({ x: cw/2+(pt.x-cx)*sc, y: ch/2+(pt.y-cy)*sc })
   const pts = wl.map(toC)
   const c = '#ff2bd6'
   ctx.save()
-  ctx.globalAlpha = 0.82
+  ctx.globalAlpha = 0.85
   ctx.lineCap='round'; ctx.lineJoin='round'
   ctx.shadowColor=c; ctx.shadowBlur=20
   ctx.strokeStyle='rgba(255,43,214,0.3)'; ctx.lineWidth=12
@@ -276,14 +249,38 @@ function drawRefSkeleton(wl: WLandmark[]) {
   ctx.restore()
 }
 
-const FRAME_JOINTS = [0,11,12,15,16,23,24,27,28,31,32]
+function drawViewfinder(inFrame: boolean) {
+  const cw = canvas.width, ch = canvas.height
+  const dpr = window.devicePixelRatio || 1
+  const margin = Math.min(cw, ch) * 0.08
+  const len = Math.min(cw, ch) * 0.08
+  const color = inFrame ? '#00ff88' : 'rgba(255,255,255,0.6)'
+  ctx.save()
+  ctx.strokeStyle = color
+  ctx.lineWidth = 3 * dpr
+  ctx.lineCap = 'square'
+  if (inFrame) { ctx.shadowColor = '#00ff88'; ctx.shadowBlur = 12 }
+  const corners: [number,number,number,number][] = [
+    [margin, margin, 1, 1],
+    [cw-margin, margin, -1, 1],
+    [margin, ch-margin, 1, -1],
+    [cw-margin, ch-margin, -1, -1],
+  ]
+  for (const [x,y,dx,dy] of corners) {
+    ctx.beginPath(); ctx.moveTo(x+dx*len,y); ctx.lineTo(x,y); ctx.lineTo(x,y+dy*len); ctx.stroke()
+  }
+  ctx.restore()
+}
+
+// Upper-body only: head, shoulders, elbows, wrists, hips
+const FRAME_JOINTS = [0,11,12,13,14,15,16,23,24]
 const EDGE_MARGIN  = 0.08
 function allInFrame(lm: NormalizedLandmark[]): boolean {
   if (lm.length < 33) return false
   return FRAME_JOINTS.every(i => {
-    const p = lm[i]
-    if ((p.visibility ?? 1) < 0.5) return false
-    return p.x > EDGE_MARGIN && p.x < 1-EDGE_MARGIN && p.y > EDGE_MARGIN && p.y < 1-EDGE_MARGIN
+    const pt = lm[i]
+    if ((pt.visibility ?? 1) < 0.5) return false
+    return pt.x > EDGE_MARGIN && pt.x < 1-EDGE_MARGIN && pt.y > EDGE_MARGIN && pt.y < 1-EDGE_MARGIN
   })
 }
 
@@ -330,20 +327,43 @@ function getRefFrame(songTimeSec: number): WLandmark[] | null {
   return kfs[kfs.length-1].landmarks as WLandmark[]
 }
 
-let gameScore = 0
+let gameScore = 0, gameDurationSec = 0, gameStartTime = 0
+let bestSnapshotData: string | null = null, bestSnapshotScore = 0
+let lastBeat = -1
 let rafId = 0, lastVideoTime = -1, lastDetectTime = 0
 let currentLandmarks: NormalizedLandmark[] = []
-type Phase = 'framing' | 'wave' | 'countdown' | 'playing' | 'ended'
+type Phase = 'framing' | 'ready_flash' | 'wave' | 'countdown' | 'playing' | 'ended'
 let phase: Phase = 'framing'
 
+const MOTIVATORS = [
+  'Keep going! 🔥', 'You got this! 💪', 'Feel the beat! 🎵', 'On fire! 🔥', 'Perfect! ✨', 'Almost! 🌟'
+]
+let lastMotivatorBeat = -1
+function updateMotivator(beat: number) {
+  if (beat % 4 === 0 && beat !== lastMotivatorBeat) {
+    lastMotivatorBeat = beat
+    motivatorEl.textContent = MOTIVATORS[Math.floor(Math.random() * MOTIVATORS.length)]
+    motivatorEl.style.animation = 'none'
+    void motivatorEl.offsetWidth
+    motivatorEl.style.animation = ''
+  }
+}
+
+function maybeSnapshot() {
+  if (gameScore > bestSnapshotScore) {
+    bestSnapshotScore = gameScore
+    bestSnapshotData = canvas.toDataURL('image/jpeg', 0.7)
+  }
+}
+
 async function startGame() {
+  gameScore=0; gameDurationSec=0; lastBeat=-1; lastMotivatorBeat=-1
+  bestSnapshotData=null; bestSnapshotScore=0
   resizeCanvas()
   only(scrFrame)
-  frameStatus.textContent = 'Loading camera and model…'
   const [camOk, modelOk] = await Promise.all([startCamera(), loadLandmarker()])
   if (!camOk || !modelOk) return
   await loadChoreo()
-  frameStatus.textContent = 'Stand back — fit your whole body in frame'
   phase = 'framing'
   cancelAnimationFrame(rafId)
   rafId = requestAnimationFrame(gameLoop)
@@ -351,8 +371,7 @@ async function startGame() {
 
 function gameLoop() {
   if (video.readyState >= 2 && video.videoWidth > 0) drawVideoDimmed()
-  else { const cw=canvas.width,ch=canvas.height; ctx.fillStyle='#05070d'; ctx.fillRect(0,0,cw,ch) }
-
+  else { ctx.fillStyle='#05070d'; ctx.fillRect(0,0,canvas.width,canvas.height) }
   if (landmarker && video.readyState >= 2 && video.videoWidth > 0) {
     const now = performance.now()
     const ready = !isMobile() || (now - lastDetectTime >= MOBILE_THROTTLE)
@@ -364,22 +383,41 @@ function gameLoop() {
       currentLandmarks = result.landmarks?.[0] ?? []
     }
   }
-
   if (phase === 'framing') {
     if (currentLandmarks.length) drawPlayerSkeleton(currentLandmarks)
-    if (allInFrame(currentLandmarks)) { phase = 'wave'; only(scrWave) }
+    drawViewfinder(allInFrame(currentLandmarks))
+    if (allInFrame(currentLandmarks)) {
+      phase = 'ready_flash'
+      frameReadyEl.classList.add('show')
+      setTimeout(() => { frameReadyEl.classList.remove('show'); phase='wave'; only(scrWave) }, 1500)
+    }
+  } else if (phase === 'ready_flash') {
+    if (currentLandmarks.length) drawPlayerSkeleton(currentLandmarks)
+    drawViewfinder(true)
   } else if (phase === 'wave') {
     if (currentLandmarks.length) drawPlayerSkeleton(currentLandmarks)
-    if (detectWave(currentLandmarks)) { phase = 'countdown'; runCountdown() }
+    if (detectWave(currentLandmarks)) { phase='countdown'; runCountdown() }
   } else if (phase === 'playing') {
+    const beat = Math.floor(gameAudio.currentTime * BPM / 60)
     const ref = getRefFrame(gameAudio.currentTime)
     if (ref) drawRefSkeleton(ref)
     if (currentLandmarks.length) drawPlayerSkeleton(currentLandmarks)
-    if (ref && currentLandmarks.length) { gameScore += 1; scoreVal.textContent = String(gameScore) }
+    if (beat !== lastBeat) {
+      lastBeat = beat
+            gameScore = beat
+      hudBeatEl.textContent = String(beat)
+      hudScoreEl.textContent = String(gameScore)
+      updateMotivator(beat)
+      if (beat % 8 === 0) maybeSnapshot()
+    }
+    gameDurationSec = (performance.now() - gameStartTime) / 1000
     if (gameAudio.ended) endGame()
   }
-
   if (phase !== 'ended') rafId = requestAnimationFrame(gameLoop)
+}
+function formatDuration(sec: number): string {
+  const m=Math.floor(sec/60), s2=Math.floor(sec%60)
+  return m>0 ? m+'m '+s2+'s' : s2+'s'
 }
 
 function runCountdown() {
@@ -393,25 +431,131 @@ function runCountdown() {
     countdownNum.style.animation = ''
     i++
     if (i < steps.length) { setTimeout(tick, BEAT_MS) }
-    else { setTimeout(() => { phase='playing'; gameScore=0; scoreVal.textContent='0'; only(scrGame); gameAudio.currentTime=0; gameAudio.play().catch(()=>{}) }, BEAT_MS) }
+    else { setTimeout(() => {
+      phase='playing'; only(scrGame)
+      gameStartTime = performance.now()
+      gameAudio.currentTime = 0
+      gameAudio.play().catch(()=>{})
+    }, BEAT_MS) }
   }
   tick()
 }
 
-function endGame() {
+async function endGame() {
   phase = 'ended'
   gameAudio.pause()
   cancelAnimationFrame(rafId)
-  endScore.textContent = String(gameScore)
+  gameDurationSec = (performance.now() - gameStartTime) / 1000
+  endScoreEl.textContent = String(gameScore)
+  endMetaEl.textContent = gameScore+' beats • '+formatDuration(gameDurationSec)
+  await drawScoreCard()
+  saveToGallery()
   only(scrEnd)
 }
 
-document.querySelector('#btn-replay')!.addEventListener('click', () => { gameScore=0; startGame() })
-document.querySelector('#btn-challenge')!.addEventListener('click', () => {
-  const score = endScore.textContent ?? '0'
-  if (navigator.share) {
-    navigator.share({ title: 'Dance Dance Resurrection', text: 'I scored '+score+' on Dance Dance Resurrection! Can you beat me?', url: location.href }).catch(()=>{})
-  } else {
-    alert('Your score: '+score+' — share: '+location.href)
+async function drawScoreCard() {
+  const sc = document.querySelector<HTMLCanvasElement>("#end-card")!
+  const dpr = window.devicePixelRatio || 1
+  sc.width = 400*dpr; sc.height = 600*dpr
+  sc.style.width='100%'; sc.style.maxWidth='400px'
+  const c = sc.getContext("2d")!
+  c.scale(dpr, dpr)
+  const bg = c.createLinearGradient(0,0,0,600)
+  bg.addColorStop(0,'#0a0014'); bg.addColorStop(1,'#14001f')
+  c.fillStyle=bg; c.fillRect(0,0,400,600)
+  if (bestSnapshotData) {
+    const img = new Image()
+    await new Promise<void>(r => { img.onload=()=>r(); img.src=bestSnapshotData! })
+    c.save(); c.globalAlpha=0.55; c.drawImage(img,0,0,400,600); c.restore()
+    const ov = c.createLinearGradient(0,0,0,600)
+    ov.addColorStop(0,'rgba(10,0,20,.7)'); ov.addColorStop(0.4,'rgba(10,0,20,.2)'); ov.addColorStop(1,'rgba(10,0,20,.95')
+    c.fillStyle=ov; c.fillRect(0,0,400,600)
   }
-})
+  c.textAlign='center'
+  c.fillStyle='rgba(255,255,255,.5)'
+  c.font='bold 13px system-ui'
+  c.fillText('DANCE DANCE RESURRECTION',200,48)
+  c.fillStyle='#ff2bd6'
+  c.font='bold 96px system-ui'
+  c.shadowColor='#ff2bd6'; c.shadowBlur=40
+  c.fillText(String(gameScore),200,200)
+  c.shadowBlur=0
+  c.fillStyle='rgba(255,255,255,.45)'; c.font='bold 14px system-ui'
+  c.fillText('BEATS',200,224)
+  const level = gameScore<32?'ROOKIE':gameScore<64?'DANCER':gameScore<128?'PRO':'LEGEND'
+  const stats=[{label:'DURATION',val:formatDuration(gameDurationSec)},{label:'BPM',val:String(BPM)},{label:'LEVEL',val:level}]
+  stats.forEach((st,i)=>{
+    const x=60+i*140
+    c.fillStyle='rgba(255,255,255,.35)'; c.font='bold 11px system-ui'
+    c.fillText(st.label,x,290)
+    c.fillStyle='#fff'; c.font='bold 22px system-ui'
+    c.fillText(st.val,x,316)
+  })
+  c.strokeStyle='rgba(255,43,214,.4)'; c.lineWidth=1
+  c.beginPath(); c.moveTo(40,340); c.lineTo(360,340); c.stroke()
+  c.fillStyle='rgba(255,255,255,.25)'; c.font='12px system-ui'
+  c.fillText(location.hostname,200,580)
+}
+
+function saveToGallery() {
+  const sc = document.querySelector<HTMLCanvasElement>("#end-card")!
+  const dataUrl = sc.toDataURL('image/jpeg',0.85)
+  const entry = { dataUrl, score:gameScore, duration:gameDurationSec, bpm:BPM, ts:Date.now() }
+  const raw = localStorage.getItem(GALLERY_KEY)
+  const items: typeof entry[] = raw ? JSON.parse(raw) : []
+  items.unshift(entry)
+  if (items.length > GALLERY_MAX) items.length = GALLERY_MAX
+  localStorage.setItem(GALLERY_KEY, JSON.stringify(items))
+}
+
+function showGallery() {
+  const grid = document.querySelector('#gallery-grid');
+  const raw = localStorage.getItem(GALLERY_KEY);
+  const items: { dataUrl:string; score:number; duration:number; bpm:number; ts:number }[] = raw ? JSON.parse(raw) : [];
+  if (!grid) return
+  if (!grid) return
+  if (!items.length) {
+    grid.innerHTML = '<p class="gallery-empty">No dances yet — go dance!</p>';
+  } else {
+    grid.innerHTML = items.map((it,i) => {
+      const d = document.createElement('div');
+      d.className = 'gallery-card';
+      d.dataset.idx = String(i);
+      const img = document.createElement('img');
+      img.src = it.dataUrl; img.alt = 'Score card'; img.loading = 'lazy';
+      const ov = document.createElement('div');
+      ov.className = 'gallery-card-overlay';
+      ov.innerHTML = '<div class="gallery-card-score">'+it.score+' beats</div><div class="gallery-card-meta">'+formatDuration(it.duration)+' · '+it.bpm+' BPM · '+new Date(it.ts).toLocaleDateString()+'</div>';
+      d.appendChild(img); d.appendChild(ov);
+      d.addEventListener('click', () => {
+        fetch(it.dataUrl).then(r=>r.blob()).then(blob=>{
+          const file=new File([blob],'my-dance.jpg',{type:'image/jpeg'});
+          if (navigator.share) navigator.share({title:'Dance Dance Resurrection',text:'I scored '+it.score+' beats! Can you beat me?',files:[file],url:location.href}).catch(()=>{});
+          else { const a=document.createElement('a'); a.href=it.dataUrl; a.download='my-dance.jpg'; a.click() }
+        })
+      });
+      return d.outerHTML;
+    }).join('');
+  }
+  only(scrGallery);
+}
+
+document.querySelector('#btn-download')!.addEventListener('click',()=>{
+  const sc=document.querySelector('#end-card') as HTMLCanvasElement;
+  const a=document.createElement('a'); a.href=sc.toDataURL('image/jpeg',0.9); a.download='ddr-score.jpg'; a.click();
+});
+async function shareCard() {
+  const sc=document.querySelector('#end-card') as HTMLCanvasElement;
+  if (navigator.share) {
+    try {
+      const blob=await new Promise<Blob>(r=>sc.toBlob(b=>r(b!),'image/jpeg',0.9));
+      const file=new File([blob],'ddr-score.jpg',{type:'image/jpeg'});
+      await navigator.share({title:'Dance Dance Resurrection',text:'I scored '+gameScore+' beats! Can you beat me?',files:[file],url:location.href});
+    } catch(_) {}
+  } else { alert('Score: '+gameScore+' — '+location.href) }
+}
+document.querySelector('#btn-share')!.addEventListener('click',shareCard);
+document.querySelector('#btn-challenge')!.addEventListener('click',shareCard);
+document.querySelector('#btn-replay')!.addEventListener('click',()=>startGame());
+document.querySelector('#btn-gallery-back')!.addEventListener('click',()=>only(scrLanding));
+only(scrLanding);
