@@ -5,6 +5,52 @@ import {
   type NormalizedLandmark,
 } from '@mediapipe/tasks-vision'
 
+// ---------------------------------------------------------------------------
+// Mobile device detection
+// ---------------------------------------------------------------------------
+
+function isMobile(): boolean {
+  return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
+}
+
+// ---------------------------------------------------------------------------
+// Mobile input downscaling
+// ---------------------------------------------------------------------------
+
+const MOBILE_MAX_DETECT_WIDTH  = 480
+const MOBILE_MAX_DETECT_HEIGHT = 640
+const MOBILE_MIN_DETECT_INTERVAL_MS = 66  // ≈15 fps
+
+let offscreenCanvas: OffscreenCanvas | HTMLCanvasElement | null = null
+let offscreenCtx: OffscreenCanvasRenderingContext2D | CanvasRenderingContext2D | null = null
+
+function getMobileDetectSource(
+  video: HTMLVideoElement,
+): OffscreenCanvas | HTMLCanvasElement {
+  const scale = Math.min(
+    1,
+    MOBILE_MAX_DETECT_WIDTH  / video.videoWidth,
+    MOBILE_MAX_DETECT_HEIGHT / video.videoHeight,
+  )
+  const w = Math.round(video.videoWidth  * scale)
+  const h = Math.round(video.videoHeight * scale)
+
+  if (!offscreenCanvas || offscreenCanvas.width !== w || offscreenCanvas.height !== h) {
+    offscreenCanvas = typeof OffscreenCanvas !== 'undefined'
+      ? new OffscreenCanvas(w, h)
+      : Object.assign(document.createElement('canvas'), { width: w, height: h })
+    offscreenCtx = offscreenCanvas.getContext('2d') as
+      OffscreenCanvasRenderingContext2D | CanvasRenderingContext2D
+  }
+
+  offscreenCtx!.drawImage(video, 0, 0, w, h)
+  return offscreenCanvas
+}
+
+// ---------------------------------------------------------------------------
+// Constants / DOM setup
+// ---------------------------------------------------------------------------
+
 const app = document.querySelector<HTMLDivElement>('#app')!
 
 app.innerHTML = `
@@ -32,6 +78,7 @@ const CYAN = '#00e5ff'
 let landmarker: PoseLandmarker | null = null
 let running = false
 let lastVideoTime = -1
+let lastDetectTime = 0
 
 function showStatus(message: string) {
   statusEl.textContent = message
@@ -44,11 +91,9 @@ async function startCamera(): Promise<boolean> {
   try {
     const stream = await navigator.mediaDevices.getUserMedia({
       audio: false,
-      video: {
-        facingMode: 'user',
-        width: { ideal: 1080 },
-        height: { ideal: 1920 },
-      },
+      video: isMobile()
+        ? { facingMode: 'user', width: { ideal: 480 }, height: { ideal: 640 } }
+        : { facingMode: 'user', width: { ideal: 1080 }, height: { ideal: 1920 } },
     })
     video.srcObject = stream
     await video.play()
@@ -69,22 +114,29 @@ async function startCamera(): Promise<boolean> {
 }
 
 async function loadLandmarker(): Promise<boolean> {
-  try {
-    const vision = await FilesetResolver.forVisionTasks('/mediapipe')
-    landmarker = await PoseLandmarker.createFromOptions(vision, {
-      baseOptions: {
-        modelAssetPath: '/models/pose_landmarker_lite.task',
-        delegate: 'GPU',
-      },
-      runningMode: 'VIDEO',
-      numPoses: 1,
-    })
-    return true
-  } catch (err) {
-    console.error(err)
-    showStatus('Failed to load the pose model. Please reload the page.')
-    return false
+  const delegates: Array<'GPU' | 'CPU'> = isMobile() ? ['GPU', 'CPU'] : ['GPU']
+  for (const delegate of delegates) {
+    try {
+      const vision = await FilesetResolver.forVisionTasks('/mediapipe')
+      landmarker = await PoseLandmarker.createFromOptions(vision, {
+        baseOptions: {
+          modelAssetPath: '/models/pose_landmarker_lite.task',
+          delegate,
+        },
+        runningMode: 'VIDEO',
+        numPoses: 1,
+      })
+      return true
+    } catch (err) {
+      if (delegate === 'CPU') {
+        console.error(err)
+        showStatus('Failed to load the pose model. Please reload the page.')
+        return false
+      }
+      console.warn(`PoseLandmarker: delegate ${delegate} failed, retrying with CPU`, err)
+    }
   }
+  return false
 }
 
 function resizeCanvas() {
@@ -197,9 +249,15 @@ function loop() {
   drawVideoDimmed()
 
   if (landmarker && video.readyState >= 2 && video.videoWidth > 0) {
-    if (video.currentTime !== lastVideoTime) {
+    const now = performance.now()
+    const mobileReady = !isMobile() || (now - lastDetectTime >= MOBILE_MIN_DETECT_INTERVAL_MS)
+
+    if (video.currentTime !== lastVideoTime && mobileReady) {
       lastVideoTime = video.currentTime
-      const result = landmarker.detectForVideo(video, performance.now())
+      if (isMobile()) lastDetectTime = now
+
+      const source = isMobile() ? getMobileDetectSource(video) : video
+      const result = landmarker.detectForVideo(source, now)
       if (result.landmarks && result.landmarks.length > 0) {
         drawSkeleton(result.landmarks[0])
       }

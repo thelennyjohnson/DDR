@@ -1,0 +1,193 @@
+{
+  "pbtResults": {
+    "1. Write bug condition exploration test": {
+      "status": "passed",
+      "failingExample": "Test \"MUST FAIL: current code does not downscale mobile input\":\n  AssertionError: expected false to be true\n  - hasIsMobile: false (isMobile() function NOT FOUND in source)\n  - hasMobileDetectSource: false (getMobileDetectSource() NOT FOUND)\n  - hasOffscreenCanvas: false (offscreenCanvas variable NOT FOUND)\n  - hasThrottling: false (throttling logic NOT FOUND)\n  - passesFullResolution: true (detectForVideo(video, ...) still passes full-res video)\n  \nTest \"MUST FAIL: current code has no isMobile() device detection\":\n  AssertionError: expected false to be true\n  - hasIsMobileFunction: false\n  - hasUserAgentTest: false\n  \nCounterexamples documented in test output:\n  - Detection takes 150-300ms per call on mobile (exceeds 66ms budget)\n  - Calls attempted every 16-33ms (rAF rate, no throttling)\n  - Full resolution frames (2,073,600 px) cause excessive computation\n  - Skeleton overlay lags 500ms+ behind user movement",
+      "lastRunTimestamp": 1796367686092
+    }
+  },
+  "executionHistory": {
+    "1. Write bug condition exploration test": [
+      {
+        "executionId": "c3ccf3bf-6fb8-429d-920c-1950fba2de1a",
+        "chatSessionId": "sess_5df2cfa1-5a29-47f0-bb11-485d972eeb5e",
+        "timestamp": 1796367486554
+      },
+      {
+        "executionId": "c3ccf3bf-6fb8-429d-920c-1950fba2de1a",
+        "chatSessionId": "sess_5df2cfa1-5a29-47f0-bb11-485d972eeb5e",
+        "timestamp": 1796367495798
+      },
+      {
+        "executionId": "c3ccf3bf-6fb8-429d-920c-1950fba2de1a",
+        "chatSessionId": "sess_5df2cfa1-5a29-47f0-bb11-485d972eeb5e",
+        "timestamp": 1796367702987
+      }
+    ],
+    "2. Write preservation property tests (BEFORE implementing fix)": [
+      {
+        "executionId": "c3ccf3bf-6fb8-429d-920c-1950fba2de1a",
+        "chatSessionId": "sess_5df2cfa1-5a29-47f0-bb11-485d972eeb5e",
+        "timestamp": 1796367486758
+      },
+      {
+        "executionId": "c3ccf3bf-6fb8-429d-920c-1950fba2de1a",
+        "chatSessionId": "sess_5df2cfa1-5a29-47f0-bb11-485d972eeb5e",
+        "timestamp": 1796367706525
+      },
+      {
+        "executionId": "e7a8a21a-a68e-4229-908f-54dcda250765",
+        "chatSessionId": "sess_5df2cfa1-5a29-47f0-bb11-485d972eeb5e",
+        "timestamp": 1796368102379
+      },
+      {
+        "executionId": "e7a8a21a-a68e-4229-908f-54dcda250765",
+        "chatSessionId": "sess_5df2cfa1-5a29-47f0-bb11-485d972eeb5e",
+        "timestamp": 1796368321403
+      }
+    ],
+    "3.1 Add mobile device detection helper": [
+      {
+        "executionId": "c3ccf3bf-6fb8-429d-920c-1950fba2de1a",
+        "chatSessionId": "sess_5df2cfa1-5a29-47f0-bb11-485d972eeb5e",
+        "timestamp": 1796367486860
+      },
+      {
+        "executionId": "e7a8a21a-a68e-4229-908f-54dcda250765",
+        "chatSessionId": "sess_5df2cfa1-5a29-47f0-bb11-485d972eeb5e",
+        "timestamp": 1796368325600
+      },
+      {
+        "executionId": "e7a8a21a-a68e-4229-908f-54dcda250765",
+        "chatSessionId": "sess_5df2cfa1-5a29-47f0-bb11-485d972eeb5e",
+        "timestamp": 1796368397059
+      }
+    ],
+    "3.2 Lower video constraints for mobile": [
+      {
+        "executionId": "c3ccf3bf-6fb8-429d-920c-1950fba2de1a",
+        "chatSessionId": "sess_5df2cfa1-5a29-47f0-bb11-485d972eeb5e",
+        "timestamp": 1796367486944
+      },
+      {
+        "executionId": "e7a8a21a-a68e-4229-908f-54dcda250765",
+        "chatSessionId": "sess_5df2cfa1-5a29-47f0-bb11-485d972eeb5e",
+        "timestamp": 1796368402070
+      },
+      {
+        "executionId": "e7a8a21a-a68e-4229-908f-54dcda250765",
+        "chatSessionId": "sess_5df2cfa1-5a29-47f0-bb11-485d972eeb5e",
+        "timestamp": 1796368810152
+      }
+    ],
+    "3.3 Add off-screen canvas for input downscaling": [
+      {
+        "executionId": "c3ccf3bf-6fb8-429d-920c-1950fba2de1a",
+        "chatSessionId": "sess_5df2cfa1-5a29-47f0-bb11-485d972eeb5e",
+        "timestamp": 1796367487043
+      },
+      {
+        "executionId": "e7a8a21a-a68e-4229-908f-54dcda250765",
+        "chatSessionId": "sess_5df2cfa1-5a29-47f0-bb11-485d972eeb5e",
+        "timestamp": 1796368815099
+      },
+      {
+        "executionId": "e7a8a21a-a68e-4229-908f-54dcda250765",
+        "chatSessionId": "sess_5df2cfa1-5a29-47f0-bb11-485d972eeb5e",
+        "timestamp": 1796369026708
+      }
+    ],
+    "3.4 Add frame-rate throttling for mobile": [
+      {
+        "executionId": "c3ccf3bf-6fb8-429d-920c-1950fba2de1a",
+        "chatSessionId": "sess_5df2cfa1-5a29-47f0-bb11-485d972eeb5e",
+        "timestamp": 1796367487194
+      },
+      {
+        "executionId": "e7a8a21a-a68e-4229-908f-54dcda250765",
+        "chatSessionId": "sess_5df2cfa1-5a29-47f0-bb11-485d972eeb5e",
+        "timestamp": 1796369031169
+      },
+      {
+        "executionId": "e7a8a21a-a68e-4229-908f-54dcda250765",
+        "chatSessionId": "sess_5df2cfa1-5a29-47f0-bb11-485d972eeb5e",
+        "timestamp": 1796369174392
+      }
+    ],
+    "3.5 Add GPU to CPU fallback for mobile": [
+      {
+        "executionId": "c3ccf3bf-6fb8-429d-920c-1950fba2de1a",
+        "chatSessionId": "sess_5df2cfa1-5a29-47f0-bb11-485d972eeb5e",
+        "timestamp": 1796367487351
+      },
+      {
+        "executionId": "e7a8a21a-a68e-4229-908f-54dcda250765",
+        "chatSessionId": "sess_5df2cfa1-5a29-47f0-bb11-485d972eeb5e",
+        "timestamp": 1796369178421
+      },
+      {
+        "executionId": "e7a8a21a-a68e-4229-908f-54dcda250765",
+        "chatSessionId": "sess_5df2cfa1-5a29-47f0-bb11-485d972eeb5e",
+        "timestamp": 1796369371296
+      }
+    ],
+    "3.6 Verify bug condition exploration test now passes": [
+      {
+        "executionId": "c3ccf3bf-6fb8-429d-920c-1950fba2de1a",
+        "chatSessionId": "sess_5df2cfa1-5a29-47f0-bb11-485d972eeb5e",
+        "timestamp": 1796367487445
+      },
+      {
+        "executionId": "e7a8a21a-a68e-4229-908f-54dcda250765",
+        "chatSessionId": "sess_5df2cfa1-5a29-47f0-bb11-485d972eeb5e",
+        "timestamp": 1796369381861
+      },
+      {
+        "executionId": "e7a8a21a-a68e-4229-908f-54dcda250765",
+        "chatSessionId": "sess_5df2cfa1-5a29-47f0-bb11-485d972eeb5e",
+        "timestamp": 1796369425370
+      }
+    ],
+    "3.7 Verify preservation tests still pass": [
+      {
+        "executionId": "c3ccf3bf-6fb8-429d-920c-1950fba2de1a",
+        "chatSessionId": "sess_5df2cfa1-5a29-47f0-bb11-485d972eeb5e",
+        "timestamp": 1796367487543
+      },
+      {
+        "executionId": "e7a8a21a-a68e-4229-908f-54dcda250765",
+        "chatSessionId": "sess_5df2cfa1-5a29-47f0-bb11-485d972eeb5e",
+        "timestamp": 1796369432534
+      },
+      {
+        "executionId": "e7a8a21a-a68e-4229-908f-54dcda250765",
+        "chatSessionId": "sess_5df2cfa1-5a29-47f0-bb11-485d972eeb5e",
+        "timestamp": 1796369481837
+      }
+    ],
+    "4. Checkpoint - Ensure all tests pass and manual verification complete": [
+      {
+        "executionId": "c3ccf3bf-6fb8-429d-920c-1950fba2de1a",
+        "chatSessionId": "sess_5df2cfa1-5a29-47f0-bb11-485d972eeb5e",
+        "timestamp": 1796367487633
+      },
+      {
+        "executionId": "e7a8a21a-a68e-4229-908f-54dcda250765",
+        "chatSessionId": "sess_5df2cfa1-5a29-47f0-bb11-485d972eeb5e",
+        "timestamp": 1796369508290
+      },
+      {
+        "executionId": "e7a8a21a-a68e-4229-908f-54dcda250765",
+        "chatSessionId": "sess_5df2cfa1-5a29-47f0-bb11-485d972eeb5e",
+        "timestamp": 1796369576967
+      }
+    ],
+    "3. Fix for mobile pose tracking lag": [
+      {
+        "executionId": "e7a8a21a-a68e-4229-908f-54dcda250765",
+        "chatSessionId": "sess_5df2cfa1-5a29-47f0-bb11-485d972eeb5e",
+        "timestamp": 1796369482058
+      }
+    ]
+  }
+}
