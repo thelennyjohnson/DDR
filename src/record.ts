@@ -75,12 +75,13 @@ function getMobileDetectSource(
 // Constants
 // ---------------------------------------------------------------------------
 
-const BPM = 100
+const BPM = 127
 const SPEED = 1.0
 const SMOOTH_FRAMES = 5
 /** Real-time seconds per song beat at the slowed playback speed. */
 const SONG_CLIP_START = 0       // seconds into the song to begin recording
 const SONG_CLIP_DURATION = 60   // record this many seconds
+const DANCE_KEY = 'ddr_choreo_v1'
 const FADE_DURATION = 2         // seconds of audio fade-out before stopping
 const SONG_URL = '/audio/song.mp3'
 const WALL_SECONDS_PER_BEAT = 60 / BPM / SPEED
@@ -109,7 +110,7 @@ app.innerHTML = `
 
   <div class="hud" hidden>
     <div class="panel">
-      <div class="label">Beat (BPM 100)</div>
+      <div class="label">Beat (BPM 127)</div>
       <div class="value" id="beat-value">0</div>
     </div>
     <div class="panel">
@@ -588,8 +589,17 @@ async function startRecordingSession() {
     const scored = recorded.reduce((n, kf) => n + Object.keys(kf.angles).length, 0)
     endSummary.textContent =
       recorded.length > 0
-        ? recorded.length + " keyframes captured over beats 0–" + recorded[recorded.length - 1].beat + " (" + scored + " joint angles total)."
-        : 'No keyframes were captured — was the camera seeing you?'
+        ? recorded.length + ' keyframes captured over beats 0\u2013' + recorded[recorded.length - 1].beat + ' (' + scored + ' joint angles total).'
+        : 'No keyframes were captured \u2014 was the camera seeing you?'
+    // Auto-save to localStorage so the game picks it up immediately
+    try {
+      const data = { songBpm: BPM, keyframes: recorded.map(kf => ({
+        beat: kf.beat, angles: kf.angles,
+        ...(kf.landmarks ? { landmarks: kf.landmarks } : {}),
+      })) }
+      localStorage.setItem(DANCE_KEY, JSON.stringify(data))
+      console.log('[DDR] Saved to localStorage:', data.keyframes.length, 'keyframes')
+    } catch (e) { console.warn('[DDR] localStorage save failed:', e) }
     endOverlay.classList.remove('hidden')
   }
 

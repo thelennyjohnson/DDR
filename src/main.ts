@@ -2,11 +2,12 @@ import './style.css'
 import { FilesetResolver, PoseLandmarker, type NormalizedLandmark } from '@mediapipe/tasks-vision'
 import { parseChoreography, type Choreography } from './core'
 
-const BPM = 100
+const BPM = 127
 const SONG_URL = '/audio/song.mp3'
 const BEAT_MS = 60_000 / BPM
 const LEAD_MS = BEAT_MS
 const CHOREO_URL = '/src/data/choreography.json'
+const DANCE_KEY = 'ddr_choreo_v1'
 const GALLERY_KEY = 'ddr_gallery_v1'
 const GALLERY_MAX = 5
 
@@ -41,11 +42,11 @@ app.innerHTML = `
     <p class="privacy-note">This app is completely private.<br>Your data stays on your device.</p>
   </div>
   <div id="screen-frame" class="screen hidden">
-    <p class="frame-hint">Step back until your whole body fits in the frame</p>
+    <p class="frame-hint">Step back from the camera</p><p class="frame-sub">Follow the skeleton — copy its moves</p>
     <span class="frame-ready" id="frame-ready">You’re Ready To Dance!</span>
   </div>
   <div id="screen-wave" class="screen hidden">
-    <p class="wave-hint">Wave to start!</p>
+    <p class="wave-hint">Ready? Wave to begin!</p>
     <span class="wave-emoji">👋</span>
   </div>
   <div id="screen-countdown" class="screen hidden">
@@ -273,15 +274,10 @@ function drawViewfinder(inFrame: boolean) {
 }
 
 // Upper-body only: head, shoulders, elbows, wrists, hips
-const FRAME_JOINTS = [0,11,12,13,14,15,16,23,24]
-const EDGE_MARGIN  = 0.08
+// Loose shoulder check
 function allInFrame(lm: NormalizedLandmark[]): boolean {
   if (lm.length < 33) return false
-  return FRAME_JOINTS.every(i => {
-    const pt = lm[i]
-    if ((pt.visibility ?? 1) < 0.5) return false
-    return pt.x > EDGE_MARGIN && pt.x < 1-EDGE_MARGIN && pt.y > EDGE_MARGIN && pt.y < 1-EDGE_MARGIN
-  })
+  return (lm[11].visibility ?? 0) > 0.4 || (lm[12].visibility ?? 0) > 0.4
 }
 
 const WAVE_HOLD_MS = 600
@@ -300,10 +296,21 @@ function detectWave(lm: NormalizedLandmark[]): boolean {
 let choreo: Choreography | null = null
 
 async function loadChoreo() {
+  // 1. Check localStorage for a user recording (set by /record page)
+  try {
+    const stored = localStorage.getItem(DANCE_KEY)
+    if (stored) {
+      choreo = parseChoreography(JSON.parse(stored))
+      console.log('[DDR] Loaded choreography from localStorage:', choreo.keyframes.length, 'keyframes')
+      return
+    }
+  } catch (_) {}
+  // 2. Fall back to bundled choreography.json
   try {
     const res = await fetch(CHOREO_URL)
     if (!res.ok) return
     choreo = parseChoreography(await res.json())
+    console.log('[DDR] Loaded bundled choreography:', choreo.keyframes.length, 'keyframes')
   } catch (_) {}
 }
 
@@ -367,6 +374,8 @@ async function startGame() {
   phase = 'framing'
   cancelAnimationFrame(rafId)
   rafId = requestAnimationFrame(gameLoop)
+  // Auto-advance framing after 4s
+  setTimeout(()=>{if(phase==='framing'){phase='wave';only(scrWave)}},4000)
 }
 
 function gameLoop() {
