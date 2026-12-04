@@ -76,10 +76,13 @@ function getMobileDetectSource(
 // ---------------------------------------------------------------------------
 
 const BPM = 127
-const SPEED = 0.6
-const SONG_URL = '/audio/song.mp3'
+const SPEED = 1.0
 const SMOOTH_FRAMES = 5
 /** Real-time seconds per song beat at the slowed playback speed. */
+const SONG_CLIP_START = 0       // seconds into the song to begin recording
+const SONG_CLIP_DURATION = 60   // record this many seconds
+const FADE_DURATION = 2         // seconds of audio fade-out before stopping
+const SONG_URL = '/audio/song.mp3'
 const WALL_SECONDS_PER_BEAT = 60 / BPM / SPEED
 
 const CYAN = '#00e5ff'
@@ -514,7 +517,7 @@ function recordLoop() {
   const beat = Math.floor(audio.currentTime * (BPM / 60))
   if (beat > lastBeatSeen) {
     for (let b = lastBeatSeen + 1; b <= beat; b++) {
-      if (b >= 0 && b % 2 === 0) captureEvenBeat(b)
+      if (b >= 0 && b % 4 === 0) captureEvenBeat(b)
     }
     lastBeatSeen = beat
     beatValue.textContent = String(beat)
@@ -541,9 +544,7 @@ async function startRecordingSession() {
   await new Promise((r) => setTimeout(r, 1000))
 
   try {
-    audio.currentTime = 0
-    audio.playbackRate = SPEED
-    await audio.play()
+    audio.currentTime = SONG_CLIP_START
   } catch (err) {
     console.error(err)
     showStatus(`Could not play the song from ${SONG_URL}. Check that the file exists.`)
@@ -556,7 +557,25 @@ async function startRecordingSession() {
   overlay.classList.add('hidden')
   endOverlay.classList.add('hidden')
 
-  audio.onended = () => {
+  // Stop after SONG_CLIP_DURATION seconds with a short fade-out.
+  const clipEndMs = (SONG_CLIP_DURATION - FADE_DURATION) * 1000
+  void setTimeout(() => {
+    const startVol = audio.volume
+    const steps = 20
+    let step = 0
+    const fadeInterval = setInterval(() => {
+      step++
+      audio.volume = Math.max(0, startVol * (1 - step / steps))
+      if (step >= steps) {
+        clearInterval(fadeInterval)
+        audio.pause()
+        audio.volume = startVol
+        finishRecording()
+      }
+    }, (FADE_DURATION * 1000) / steps)
+  }, clipEndMs)
+
+  function finishRecording() {
     capturing = false
     stopEverything()
     hud.hidden = true
@@ -565,11 +584,15 @@ async function startRecordingSession() {
     const scored = recorded.reduce((n, kf) => n + Object.keys(kf.angles).length, 0)
     endSummary.textContent =
       recorded.length > 0
-        ? `${recorded.length} keyframes captured over beats 0–${recorded[recorded.length - 1].beat} (${scored} joint angles total).`
+        ? recorded.length + " keyframes captured over beats 0–" + recorded[recorded.length - 1].beat + " (" + scored + " joint angles total)."
         : 'No keyframes were captured — was the camera seeing you?'
     endOverlay.classList.remove('hidden')
   }
+
+  // Also handle natural end of file (clip runs past end of song).
+  audio.onended = finishRecording
 }
+
 
 // ---------------------------------------------------------------------------
 // Replay session
