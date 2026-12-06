@@ -1,6 +1,9 @@
 import './style.css'
 import { FilesetResolver, PoseLandmarker, type NormalizedLandmark } from '@mediapipe/tasks-vision'
 import { parseChoreography, type Choreography } from './core'
+import { inject } from '@vercel/analytics'
+
+inject()
 
 const BPM = 127
 const SONG_URL = '/audio/song.mp3'
