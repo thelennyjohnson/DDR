@@ -14,6 +14,9 @@
 
 import './style.css'
 import './record.css'
+import { inject } from '@vercel/analytics'
+
+inject()
 import {
   FilesetResolver,
   PoseLandmarker,
