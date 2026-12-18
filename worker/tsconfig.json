@@ -1,0 +1,2 @@
+{ "compilerOptions": { "target": "ES2022", "module": "ES2022", "moduleResolution": "Bundler", "strict": true, "noEmit": true, "types": ["@cloudflare/workers-types"], "lib": ["ES2022"] },
+  "include": ["src", "../src/core/dance.ts", "../src/core/danceCodec.ts", "../src/core/publish.ts"] }

@@ -1,0 +1,8 @@
+name = "ddr-gallery"
+main = "src/index.ts"
+compatibility_date = "2026-01-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ddr-gallery"
+database_id = "c62a2b6e-888a-4f99-8db0-4704814415d3"

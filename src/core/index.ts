@@ -51,3 +51,13 @@ export {
   formatKeyframe,
   parseChoreography,
 } from './choreography';
+
+// Game scoring adapter (adaptive upper/full body)
+export type { BeatScore, BeatScoreConfig, BodyMode } from './gameScoring';
+export { DEFAULT_BEAT_SCORE_CONFIG, detectBodyMode, LEG_LANDMARKS, UPPER_LANDMARKS, scoreBeat } from './gameScoring';
+export { beatPhase, beatPulse } from './beatPulse'
+export { nextCombo, COMBO_GOOD } from './combo'
+export { calloutFor, gradeFor, type Callout } from './callout'
+export { fitOverlay, type Fit } from './overlayFit'
+export { encodeDance, decodeDance } from './danceCodec'
+export { checkPublish, MAX_DATA_CHARS } from './publish'

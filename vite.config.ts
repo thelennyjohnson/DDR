@@ -7,6 +7,7 @@ export default defineConfig({
       input: {
         main: 'index.html',
         record: 'record.html',
+        gallery: 'gallery.html',
       },
     },
   },

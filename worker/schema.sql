@@ -1,0 +1,15 @@
+CREATE TABLE IF NOT EXISTS dances (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  bpm REAL NOT NULL,
+  frames INTEGER NOT NULL,
+  data TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  plays INTEGER NOT NULL DEFAULT 0,
+  challenges INTEGER NOT NULL DEFAULT 0,
+  reshares INTEGER NOT NULL DEFAULT 0,
+  reports INTEGER NOT NULL DEFAULT 0,
+  status TEXT NOT NULL DEFAULT 'live',
+  ip_hash TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS dances_live ON dances (status, created_at);
