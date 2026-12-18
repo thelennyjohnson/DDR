@@ -3,6 +3,7 @@ import { myDances, storeDances } from './dances'
 import { loadPoses } from './gallery/pose'
 import { renderStage, type Dance } from './gallery/club'
 import { icon } from './ui/icons'
+import * as api from './api'
 import { popularity } from './core/popularity'
 import { beatPulse } from './core/beatPulse'
 
@@ -16,6 +17,24 @@ const DANCES: Dance[] = [
   { id: 'midnight-mashup', name: 'Midnight Mashup', author: 'Zuri', look: 0, hue: 250, mirror: true, offset: 40, challenged: 3100, shared: 2200, age: 1 },
   { id: 'gbedu-glide', name: 'Gbedu Glide', author: 'Mo', look: 2, hue: 20, mirror: false, offset: 56, challenged: 1900, shared: 1500, age: 0 },
 ]
+
+/** Dances from the gallery server. Movement data is fetched when a card first appears, so the list stays light. */
+let onlineList: Dance[] = []
+const allDances = () => [...(api.online ? onlineList : DANCES), ...mine()]
+async function refreshOnline() {
+  if (!api.online) return
+  try {
+    onlineList = (await api.listDances('popular')).map(o => ({ id: o.id, name: o.name, author: 'player', look: parseInt(o.id.slice(0, 2), 16) % 4,
+      hue: parseInt(o.id.slice(2, 5), 16) % 360, mirror: true, offset: 0, challenged: o.challenges, shared: o.reshares, age: (Date.now() - o.created_at) / 86_400_000, online: true }))
+  } catch { toast('Could not reach the gallery') }
+}
+async function loadFrames(d: Dance) {
+  if (d.frames || d.loading) return
+  d.loading = true
+  const full = await api.getDance(d.id)
+  if (full) d.frames = full.keyframes
+  d.loading = false
+}
 
 const BPM = 127
 const HIDDEN_KEY = 'ddr.hiddenDances'
@@ -53,8 +72,8 @@ async function share(d: Dance) {
 const io = new IntersectionObserver(entries => {
   for (const e of entries) {
     const el = e.target as HTMLElement, canvas = el.querySelector('canvas')!
-    const d = [...DANCES, ...mine()].find(x => x.id === el.dataset.id)
-    if (e.isIntersecting && d) { onScreen.set(canvas, d); if (open && audio) audio.currentTime = 0 }
+    const d = allDances().find(x => x.id === el.dataset.id)
+    if (e.isIntersecting && d) { onScreen.set(canvas, d); if (d.online) void loadFrames(d); if (open && audio) audio.currentTime = 0 }
     else onScreen.delete(canvas)
   }
 }, { root: feed, threshold: 0.4 })
@@ -84,7 +103,7 @@ async function sharePlay(p: Play) {
 /** The player's own recordings, shown with a character like everyone else's. */
 function mine(): Dance[] {
   return myDances().map(d => ({ id: d.id, name: d.name, author: 'you', look: 1, hue: 280, mirror: true, offset: 0,
-    challenged: 0, shared: 0, age: (Date.now() - d.createdAt) / 86_400_000, frames: d.keyframes }))
+    challenged: 0, shared: 0, age: (Date.now() - d.createdAt) / 86_400_000, frames: d.keyframes, published: !!d.remoteId }))
 }
 
 /** Every dance for the current tab, in order. */
@@ -92,7 +111,7 @@ function dances(): Dance[] {
   if (tab === 'mine') return mine()
   const hidden = hiddenIds()
   const score = (d: Dance) => popularity({ challenges: d.challenged, reshares: d.shared }, d.age)
-  return [...DANCES, ...mine()].filter(d => !hidden.includes(d.id))
+  return allDances().filter(d => !hidden.includes(d.id) && !(d.frames && d.published))
     .sort((a, b) => tab === 'new' ? a.age - b.age : score(b) - score(a))
 }
 
@@ -164,7 +183,7 @@ function build() {
       <canvas></canvas>
       <div class="title"><h2>${d.name}</h2><p>by ${d.author}</p></div>
       <div class="rail">
-        <a href="/?dance=${d.id}" class="go">${icon('play')}<span>Challenge</span><small>${fmt(d.challenged)}</small></a>
+        <a href="/?dance=${d.id}" class="go" data-challenge>${icon('play')}<span>Challenge</span><small>${fmt(d.challenged)}</small></a>
         <button data-a="share">${icon('share')}<span>Share</span><small>${fmt(d.shared)}</small></button>
         <button data-a="report">${icon('flag')}<span>Report</span></button>
       </div>`
@@ -172,7 +191,8 @@ function build() {
     // No moderation backend yet: a report hides the dance on this device only, and says so.
     el.querySelector('[data-a=report]')!.addEventListener('click', () => {
       try { localStorage.setItem(HIDDEN_KEY, JSON.stringify([...hiddenIds(), d.id])) } catch { /* private mode */ }
-      el.remove(); toast('Hidden on this device')
+      if (d.online) void api.bump(d.id, 'report')
+      el.remove(); toast(d.online ? 'Reported. Thank you' : 'Hidden on this device')
       if (!feed.children.length) feed.innerHTML = '<p class="empty">No dances left to show</p>'
     })
     if (d.frames) {   // your own dance: delete (two taps) instead of report
@@ -215,6 +235,7 @@ function frame(now: number) {
     const w = Math.round(canvas.clientWidth * dpr), h = Math.round(canvas.clientHeight * dpr)
     if (!w || !h) continue
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h }
+    if (d.online && !d.frames) continue   // data still loading
     renderStage(canvas.getContext('2d')!, w, h, open ? clock : clock % 3, d)   // grid cards loop 3 seconds
   }
   document.documentElement.style.setProperty('--beat', beatPulse(clock, BPM).toFixed(3))
@@ -222,4 +243,4 @@ function frame(now: number) {
 }
 
 document.querySelector('.top a')!.addEventListener('click', e => { if (open) { e.preventDefault(); open = null; build() } })
-loadPoses().then(() => { build(); requestAnimationFrame(frame) })
+loadPoses().then(refreshOnline).then(() => { build(); requestAnimationFrame(frame) })

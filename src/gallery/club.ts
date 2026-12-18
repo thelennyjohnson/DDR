@@ -2,6 +2,7 @@ import { BPM, poseAt } from './pose'
 import { drawAvatar, LOOKS } from './avatar'
 
 export interface Dance {
+  online?: boolean; loading?: boolean; published?: boolean
   frames?: { beat: number; landmarks: { x: number; y: number; z: number }[] }[]
   id: string; name: string; author: string
   look: number; hue: number; mirror: boolean; offset: number

@@ -11,9 +11,11 @@ import { startReplay, stopReplay } from './replay'
 let replayFile: File | null = null
 import { cleanName, packPose, type DanceFrame } from './core/dance'
 import { myDances, storeDances } from './dances'
+import { online, getDance, publishDance, bump } from './api'
 const CREATE_BEATS = 32
 let creating = false, createdFrames: DanceFrame[] = []
-const chosenDance = myDances().find(d => d.id === new URLSearchParams(location.search).get('dance'))
+const danceParam = new URLSearchParams(location.search).get('dance')
+let chosenDance: { id: string; keyframes: DanceFrame[]; remote?: boolean } | undefined = myDances().find(d => d.id === danceParam)
 const RING = '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46"/><circle class="ring-fill" cx="50" cy="50" r="46" pathLength="100"/></svg>'
 let countStartMs = 0
 let BPM = 127
@@ -389,6 +391,12 @@ function detectWave(lm: NormalizedLandmark[]): boolean {
 let choreo: Choreography | null = null
 
 async function loadChoreo() {
+  if (!chosenDance && danceParam && online) {
+    const d = await getDance(danceParam)
+    if (!d) { showErr('That dance could not be found. It may have been removed.'); return }
+    chosenDance = { id: d.id, keyframes: d.keyframes, remote: true }
+    bump(d.id, 'play')
+  }
   if (chosenDance) { choreo = { keyframes: chosenDance.keyframes } as unknown as typeof choreo; return }
   // 1. Check localStorage for a user recording (set by /record page)
   try {
@@ -666,15 +674,20 @@ function finishCreating() {
   box.innerHTML = `<div class="sheet-panel" role="dialog" aria-modal="true">
     <h2>${enough ? 'Name your dance' : 'We could not see you'}</h2>
     <p id="name-note">${enough ? '3 to 30 characters. Saved on this phone only.' : 'Keep your shoulders in view and try again.'}</p>
-    ${enough ? '<input id="dance-name" maxlength="30" autocomplete="off" aria-label="Dance name"><button class="neon-btn neon-btn--primary" id="name-save" type="button">Save dance</button>' : ''}
+    ${enough ? `<input id="dance-name" maxlength="30" autocomplete="off" aria-label="Dance name">${online ? '<label class="pub"><input type="checkbox" id="dance-public" checked> Share in the public gallery (movement only, no video)</label>' : ''}<button class="neon-btn neon-btn--primary" id="name-save" type="button">Save dance</button>` : ''}
     <a href="/">Cancel</a></div>`
   document.body.append(box)
-  box.querySelector('#name-save')?.addEventListener('click', () => {
+  box.querySelector('#name-save')?.addEventListener('click', async () => {
     const name = cleanName(box.querySelector<HTMLInputElement>('#dance-name')!.value)
     const note = box.querySelector('#name-note')!
     if (!name) { note.textContent = 'Pick another name (3 to 30 characters).'; return }
     const id = 'my-' + Date.now().toString(36)
     if (!storeDances([{ v: 1, id, name, bpm: BPM, createdAt: Date.now(), keyframes: createdFrames }, ...myDances()])) { note.textContent = 'This phone has no room to save it.'; return }
+    if (online && box.querySelector<HTMLInputElement>('#dance-public')?.checked) {
+      note.textContent = 'Publishing…'
+      try { const { id: remoteId } = await publishDance(name, createdFrames, BPM); storeDances(myDances().map(d => d.id === id ? { ...d, remoteId } : d)) }
+      catch (e) { note.textContent = (e as { status?: number }).status === 429 ? 'Too many dances this hour. It is saved on your phone only.' : 'Could not publish. It is saved on your phone only.'; await new Promise(r => setTimeout(r, 2200)) }
+    }
     location.href = '/gallery.html?tab=mine'
   })
 }
@@ -754,13 +767,15 @@ document.querySelector('#btn-download')!.addEventListener('click',()=>{
   Object.assign(document.createElement('a'), { href: sc.toDataURL('image/jpeg',0.9), download: 'ddr-score.jpg' }).click()
   if (replayFile) alert('This browser cannot make MP4 video, so your score card was saved instead.')
 })
+const challengeLink = () => chosenDance?.remote ? `${location.origin}/?dance=${encodeURIComponent(chosenDance.id)}` : location.origin
 const challengeText = () => 'I scored '+gameScore+' points ('+accuracyPct()+'% accuracy)! Can you beat me?'
 function openSheet(title: string, text: string, links: boolean) {
   $('#sheet-title').textContent = title; $('#sheet-text').textContent = text
   $('#sheet-links').hidden = !links; $('#sheet').hidden = false
 }
 function challengeFriend() {
-  const text = encodeURIComponent(challengeText()), url = encodeURIComponent(location.origin)
+  if (chosenDance?.remote) bump(chosenDance.id, 'challenge')
+  const text = encodeURIComponent(challengeText()), url = encodeURIComponent(challengeLink())
   $('#to-whatsapp').setAttribute('href', `https://wa.me/?text=${text}%20${url}`)
   $('#to-facebook').setAttribute('href', `https://www.facebook.com/sharer/sharer.php?u=${url}`)
   $('#to-x').setAttribute('href', `https://x.com/intent/post?text=${text}&url=${url}`)
@@ -769,12 +784,12 @@ function challengeFriend() {
   openSheet('Challenge a friend', challengeText(), true)
 }
 $('#to-copy').addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText(challengeText() + ' ' + location.origin); $('#to-copy').textContent = 'Copied' }
-  catch { $('#to-copy').textContent = location.origin }
+  try { await navigator.clipboard.writeText(challengeText() + ' ' + challengeLink()); $('#to-copy').textContent = 'Copied' }
+  catch { $('#to-copy').textContent = challengeLink() }
 })
 /** The phone's own share menu: the only route that can attach the video itself. */
 $('#to-more').addEventListener('click', async () => {
-  const data: ShareData = { title: 'Dance Dance Resurrection', text: challengeText(), url: location.origin }
+  const data: ShareData = { title: 'Dance Dance Resurrection', text: challengeText(), url: challengeLink() }
   if (replayFile?.type === 'video/mp4' && navigator.canShare?.({ files: [replayFile] })) data.files = [replayFile]
   try { await navigator.share(data) } catch { /* share menu closed */ }
 })
@@ -783,7 +798,7 @@ $('#btn-share-video').addEventListener('click', async () => {
   const file = replayFile?.type === 'video/mp4' ? replayFile : null
   if (file && navigator.canShare?.({ files: [file] })) {
     // the link also goes in the text because some apps drop the url field when a file is attached
-    try { await navigator.share({ files: [file], text: challengeText() + ' ' + location.origin }) } catch { /* closed */ }
+    try { await navigator.share({ files: [file], text: challengeText() + ' ' + challengeLink() }) } catch { /* closed */ }
   } else challengeFriend()
 })
 $('#sheet-close').addEventListener('click', () => { $('#sheet').hidden = true })

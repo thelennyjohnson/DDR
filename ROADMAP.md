@@ -274,4 +274,6 @@ Stage 2, public:
 ## Cloudflare gallery progress
 - [x] Server built and tested locally (worker/): publish, list, get, counts, report (3 hides), delete, rate limit; compact dance format (D2)
 - [ ] Owner deploys with docs/DEPLOY_CLOUDFLARE.md and sends the address
-- [ ] Game: Publish button after naming; gallery loads online dances; Challenge links open them; Report calls the server
+- [x] Game and gallery wired (src/api.ts; address goes in src/config.ts or VITE_API_BASE), tested against a local server
+- [x] Address set in src/config.ts (https://ddr-gallery.lennyjohnson291.workers.dev/api)
+- [ ] Owner opens /api/dances in a browser to confirm it answers, uploads the new build, tests publishing from a phone

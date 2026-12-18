@@ -215,3 +215,4 @@ button:active{transform:scale(.94)}
 .error-screen a{color:var(--ink);font-weight:800;padding:10px}
 :is(button,a,input,video):focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){.spinner{animation-duration:2.4s!important}}
+.pub{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted);text-align:left}.pub input{width:20px;height:20px}

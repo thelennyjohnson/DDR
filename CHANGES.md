@@ -1,3 +1,11 @@
+# Server address set
+
+- src/config.ts points at the owner’s Cloudflare Worker. Not yet verified from here (sandbox cannot reach workers.dev).
+
+# Online gallery wired
+
+- Publish checkbox when naming a dance, online grid, ?dance=<id> loads shared dances, Challenge links carry the id, Report calls the server. Offline (no address) it still shows samples. Needs the deployed address.
+
 # Cloudflare server
 
 - worker/ (API + D1 schema), core/danceCodec + publish checks with tests, docs/DEPLOY_CLOUDFLARE.md. Not deployed. Client not wired yet.

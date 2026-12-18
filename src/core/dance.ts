@@ -1,7 +1,7 @@
 /** A dance the player recorded: movement numbers and a name only, never video. */
 export interface DancePoint { x: number; y: number; z: number; visibility: number }
 export interface DanceFrame { beat: number; landmarks: DancePoint[] }
-export interface SavedDance { v: 1; id: string; name: string; bpm: number; createdAt: number; keyframes: DanceFrame[] }
+export interface SavedDance { v: 1; remoteId?: string; id: string; name: string; bpm: number; createdAt: number; keyframes: DanceFrame[] }
 
 const BLOCKED = /fuck|shit|bitch|cunt|nigg|fagg|rape|porn|nazi/i
 
